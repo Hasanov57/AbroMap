@@ -6,9 +6,11 @@ import { Link } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
 import { Loading, LoadError } from "@/components/load-state";
 import { countryName } from "@/lib/countries";
+import { useTuition } from "@/lib/tuition";
 import type { University } from "@/lib/types";
 export function UniversityDetail({ slug }: { slug: string }) {
   const locale = useLocale(), t = useTranslations("detail"), common = useTranslations("common");
+  const tuition = useTuition();
   const [item, setItem] = useState<University | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(false),
@@ -67,9 +69,7 @@ export function UniversityDetail({ slug }: { slug: string }) {
                           <strong>{p.name}</strong>
                           <small>
                             {p.teaching_language} ·{" "}
-                            {p.tuition_eur === null
-                              ? common("unknown")
-                              : `€${p.tuition_eur.toLocaleString()}`}
+                            {tuition(p)}
                           </small>
                         </div>
                         <ArrowRight size={18} />

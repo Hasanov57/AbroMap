@@ -56,6 +56,7 @@ class ProgramOut(BaseModel):
     source_publisher: str | None = None
     verified_at: date | None = None
     data_status: str = "partial"
+    tuition_amount: float | None = None
     tuition_currency: str | None = None
     tuition_period: str | None = None
     is_demo: bool

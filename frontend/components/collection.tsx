@@ -4,10 +4,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
 import { Loading, LoadError } from "@/components/load-state";
+import { useTuition } from "@/lib/tuition";
 import type { Program } from "@/lib/types";
 export function Collection({ mode }: { mode: "saved" | "compare" }) {
   const t = useTranslations("collection"),
     common = useTranslations("common");
+  const tuition = useTuition();
   const key = mode === "saved" ? "abromap-saved" : "abromap-compare";
   const [ids, setIds] = useState<number[]>([]),
     [programs, setPrograms] = useState<Program[]>([]),
@@ -68,9 +70,7 @@ export function Collection({ mode }: { mode: "saved" | "compare" }) {
                   <div>
                     <small>{common("tuition")}</small>
                     <strong>
-                      {p.tuition_eur === null
-                        ? common("unknown")
-                        : `€${p.tuition_eur.toLocaleString()}`}
+                      {tuition(p)}
                     </strong>
                   </div>
                   <div>

@@ -43,6 +43,7 @@ export type Program = {
   source_publisher: string | null;
   verified_at: string | null;
   data_status: string;
+  tuition_amount: number | null;
   tuition_currency: string | null;
   tuition_period: string | null;
   is_demo: boolean;

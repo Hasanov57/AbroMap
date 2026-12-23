@@ -4,7 +4,7 @@ AbroMap is an Azerbaijani-first study abroad discovery platform. Students can co
 
 ## Data integrity
 
-The bundled ROR v2.15 snapshot contains 10,256 selected real institution identities across the supported countries. The startup catalog includes four of them and four master's programs checked against official university pages. A manual GitHub Action imports the full snapshot into Supabase. ROR identity alone does **not** verify degree programs or admission requirements, so catalog-only institutions are labeled accordingly. Unknown fees and requirements remain blank. The score measures compatibility with known facts, **not admission probability**; unverified requirements cap it at 69 and historical verified requirements at 79. See [DATA_SOURCES.md](DATA_SOURCES.md) and [PHASE2_PROGRESS.md](PHASE2_PROGRESS.md).
+The bundled ROR v2.15 snapshot contains 10,256 selected real institution identities across the supported countries. The startup catalog includes 16 of them and 74 degree programs checked against official university pages. A manual GitHub Action imports the full snapshot into Supabase. ROR identity alone does **not** verify degree programs or admission requirements, so catalog-only institutions are labeled accordingly. Unknown fees and requirements remain blank. The score measures compatibility with known facts, **not admission probability**; unverified requirements cap it at 69 and historical verified requirements at 79. See [DATA_SOURCES.md](DATA_SOURCES.md) and [PHASE2_PROGRESS.md](PHASE2_PROGRESS.md).
 
 ## Stack
 
@@ -78,7 +78,7 @@ npm run build
 
 ## Current limits
 
-Program coverage is currently four master's degrees, even after importing thousands of ROR universities. Student accounts, Supabase/Google sign-in, protected personal dashboard, review UI, and a scholarship eligibility engine are planned in [TODO.md](TODO.md). Saved items and profile data are stored only in the current browser. The legal pages are drafts requiring legal review before public launch. The AI endpoint has not been validated with a live API key.
+Program coverage is currently 74 degrees at 16 universities in ten countries, even after importing thousands of ROR universities. There are no PhD programs yet. Student accounts, Supabase/Google sign-in, protected personal dashboard, review UI, and a scholarship eligibility engine are planned in [TODO.md](TODO.md). Saved items and profile data are stored only in the current browser. The legal pages are drafts requiring legal review before public launch. The AI endpoint has not been validated with a live API key.
 
 For deployment, set the frontend API URL, backend CORS origin, and production PostgreSQL URL. Render startup applies the migrations and loads the small official sample; the GitHub Action imports the full ROR institution snapshot. Use HTTPS and managed secrets. Program requirements still need a wider source review before relying on the platform for applications.
 

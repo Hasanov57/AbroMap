@@ -169,6 +169,8 @@ class Program(Base):
     retrieved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     verified_at: Mapped[date | None] = mapped_column(Date)
     data_status: Mapped[str] = mapped_column(String(32), default="partial")
+    # tuition_amount is the published figure in tuition_currency; tuition_eur is its (approximate) EUR value.
+    tuition_amount: Mapped[float | None] = mapped_column(Float)
     tuition_currency: Mapped[str | None] = mapped_column(String(3))
     tuition_period: Mapped[str | None] = mapped_column(String(20))
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)

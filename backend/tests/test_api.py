@@ -51,3 +51,21 @@ def test_admin_and_invalid_gpa(client):
     assert client.post("/api/v1/matching/evaluate", json={
         "degree": "master", "field": "computer-science", "gpa": 85, "gpa_scale": 4,
     }).status_code == 422
+
+
+def test_best_match_is_on_the_first_page(client, db):
+    from app.models import Program, University
+    university = db.query(University).filter_by(slug="fixture-university-de").one()
+    existing = university.programs[0]
+    db.add(Program(university_id=university.id, name="Later but better", degree="master", field="computer-science",
+                   academic_field_id=existing.academic_field_id, teaching_language="English", is_demo=False,
+                   data_status="verified_source", tuition_eur=1000, tuition_amount=1000,
+                   tuition_currency="EUR", tuition_period="year"))
+    db.commit()
+    profile = {"degree": "master", "field": "computer-science", "budget_eur": 5000, "budget_period": "year"}
+    everything = client.post("/api/v1/matching/evaluate", json=profile).json()
+    first = client.post("/api/v1/matching/evaluate?page_size=1", json=profile).json()
+    second = client.post("/api/v1/matching/evaluate?page=2&page_size=1", json=profile).json()
+    assert first["total"] == everything["total"] == 3
+    assert first["results"][0]["score"] == max(row["score"] for row in everything["results"])
+    assert second["results"][0]["program"]["id"] != first["results"][0]["program"]["id"]

@@ -1,4 +1,4 @@
-"""Idempotently load four source-checked degree programs and one scholarship."""
+"""Idempotently load the source-checked degree programs and scholarships."""
 
 import argparse
 from datetime import date, datetime, timezone
@@ -15,10 +15,12 @@ def main() -> None:
     parser.add_argument("--execute", action="store_true", help="Write records; default is dry run")
     args = parser.parse_args()
     data = load_data("official_sample.json")
-    checked = date.fromisoformat(data["checked_on"])
-    checked_at = datetime.combine(checked, datetime.min.time(), tzinfo=timezone.utc)
+    default_checked = date.fromisoformat(data["checked_on"])
+    rates = load_data("exchange_rates.json")["per_eur"]
     with SessionLocal() as db:
         for item in data["programs"]:
+            checked = date.fromisoformat(item["checked_on"]) if item.get("checked_on") else default_checked
+            checked_at = datetime.combine(checked, datetime.min.time(), tzinfo=timezone.utc)
             university = db.scalar(select(University).where(University.ror_id == item["ror_id"],
                                                              University.is_demo.is_(False)))
             if university is None:
@@ -27,7 +29,9 @@ def main() -> None:
             if field is None:
                 parser.error("Run python -m scripts.import_fields first")
             program = db.scalar(select(Program).where(Program.university_id == university.id,
-                                                       Program.official_url == item["official_url"]))
+                                                       Program.official_url == item["official_url"],
+                                                       Program.name == item["name"],
+                                                       Program.degree == item["degree"]))
             print(f"{'update' if program else 'insert'} {university.name}: {item['name']}")
             if not args.execute:
                 continue
@@ -35,8 +39,10 @@ def main() -> None:
                 program = Program(university_id=university.id, official_url=item["official_url"])
                 db.add(program)
             for key in ("name", "degree", "teaching_language", "duration_months", "credits_ects",
-                        "description", "source_publisher"):
+                        "description", "source_publisher", "tuition_amount", "tuition_currency", "tuition_period"):
                 setattr(program, key, item.get(key))
+            amount = item.get("tuition_amount")
+            program.tuition_eur = None if amount is None else round(amount / rates[item["tuition_currency"]])
             program.field = item["field"]
             program.academic_field_id = field.id
             program.application_deadline = date.fromisoformat(item["application_deadline"]) if item.get("application_deadline") else None
@@ -56,7 +62,8 @@ def main() -> None:
             if requirement is None:
                 requirement = Requirement(program_id=program.id, academic_year=evidence["academic_year"])
                 db.add(requirement)
-            for key in ("status", "applicant_category", "previous_study_notes", "notes", "source_url", "source_publisher"):
+            for key in ("status", "applicant_category", "min_gpa", "gpa_scale", "ielts_min", "toefl_min",
+                        "previous_study_notes", "notes", "source_url", "source_publisher"):
                 setattr(requirement, key, evidence.get(key))
             requirement.retrieved_at = checked_at
             requirement.verified_at = checked
@@ -81,7 +88,7 @@ def main() -> None:
             for key in ("provider", "country", "degree", "coverage", "description", "source_url",
                         "eligible_nationalities", "funding_components", "verification_status"):
                 setattr(row, key, item.get(key))
-            row.verified_at = checked
+            row.verified_at = default_checked
             row.is_demo = False
         if args.execute:
             db.commit()

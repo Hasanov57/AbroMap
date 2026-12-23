@@ -17,6 +17,7 @@ from .schemas import (AcademicFieldOut, CountryOut, MatchResponse, ProgramOut, S
                       StudentProfile, UniversityOut, UniversityPage, UniversitySearchOut)
 
 logger = logging.getLogger("abromap")
+MAX_MATCH_CANDIDATES = 500
 app = FastAPI(title="AbroMap API", version="0.2.0")
 app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin], allow_credentials=True,
                    allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type", "X-Admin-Token"])
@@ -191,8 +192,9 @@ def match(profile: StudentProfile, page: int = Query(1, ge=1), page_size: int = 
     if profile.university_id:
         filters.append(University.id == profile.university_id)
     total = db.scalar(select(func.count(Program.id)).join(University).where(*filters)) or 0
+    # Score every candidate before paging, so the best matches are always on the first page.
     rows = db.scalars(program_query().join(University).where(*filters)
-                      .order_by(Program.id).limit(page_size).offset((page - 1) * page_size)).all()
+                      .order_by(Program.id).limit(MAX_MATCH_CANDIDATES)).all()
     results = []
     for row in rows:
         exact = (field and row.academic_field_id == field.id) or row.field == field_slug
@@ -201,6 +203,7 @@ def match(profile: StudentProfile, page: int = Query(1, ge=1), page_size: int = 
         if result:
             results.append(result)
     results.sort(key=lambda item: item.score, reverse=True)
+    results = results[(page - 1) * page_size:page * page_size]
     reason = None
     if total == 0:
         catalog_count = db.scalar(select(func.count(Program.id)).where(
@@ -265,7 +268,7 @@ async def ai_chat(payload: dict, db: Session = Depends(get_db)):
             University.status == "active"))
         if item:
             req = item.requirements[0] if item.requirements else None
-            context = f"Program: {item.name}. Tuition: {item.tuition_eur}. Teaching language: {item.teaching_language}. Requirement: {req.academic_year if req else 'unknown'}, IELTS {req.ielts_min if req else 'unknown'}, status {req.status if req else 'unknown'}."
+            context = f"Program: {item.name}. Tuition: {item.tuition_amount} {item.tuition_currency} per {item.tuition_period}. Teaching language: {item.teaching_language}. Requirement: {req.academic_year if req else 'unknown'}, IELTS {req.ielts_min if req else 'unknown'}, status {req.status if req else 'unknown'}."
             if req and req.source_url:
                 sources.append(req.source_url)
             elif item.official_url:

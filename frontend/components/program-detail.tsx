@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
 import { Loading, LoadError } from "@/components/load-state";
+import { useTuition } from "@/lib/tuition";
 import type { Program, UniversityBrief } from "@/lib/types";
 import { countryName } from "@/lib/countries";
 export function ProgramDetail({ id }: { id: number }) {
@@ -13,6 +14,7 @@ export function ProgramDetail({ id }: { id: number }) {
     common = useTranslations("common"),
     degrees = useTranslations("degrees"),
     fieldLabels = useTranslations("fields");
+  const tuition = useTuition();
   const [item, setItem] = useState<Program | null>(null),
     [university, setUniversity] = useState<UniversityBrief | null>(null),
     [intakeYear, setIntakeYear] = useState<number | null>(null),
@@ -219,10 +221,12 @@ export function ProgramDetail({ id }: { id: number }) {
                     <div>
                       <small>{common("tuition")}</small>
                       <strong>
-                        {item.tuition_eur === null
-                          ? common("unknown")
-                          : `${item.tuition_currency || "EUR"} ${item.tuition_eur.toLocaleString()}${item.tuition_period ? ` / ${item.tuition_period}` : ""}`}
+                        {tuition(item)}
                       </strong>
+                    </div>
+                    <div>
+                      <small>{common("deadline")}</small>
+                      <strong>{item.application_deadline || common("unknown")}</strong>
                     </div>
                     <div>
                       <small>{common("language")}</small>

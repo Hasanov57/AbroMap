@@ -141,7 +141,7 @@ def evaluate(profile: StudentProfile, program: Program, *, subject_match: str = 
         checks["finance"] = "unknown"
         uncertainty.append("scholarship_required_unverified")
     elif (program.tuition_eur is None or profile.budget_eur is None or
-          program.tuition_currency != "EUR" or program.tuition_period != "year" or
+          program.tuition_period != "year" or
           profile.budget_period != "year"):
         checks["finance"] = "unknown"
         uncertainty.append("finance_not_comparable")
@@ -150,6 +150,8 @@ def evaluate(profile: StudentProfile, program: Program, *, subject_match: str = 
     else:
         checks["finance"] = "not_met"
         notes.append("tuition_above_budget")
+    if checks["finance"] != "unknown" and program.tuition_currency not in {None, "EUR"}:
+        notes.append("tuition_converted_to_eur")
     component["financial"] = {"met": 1, "not_met": .2, "unknown": .5}[checks["finance"]]
     preference = 1.0 if not profile.teaching_language or program.teaching_language.lower() == profile.teaching_language.lower() else .3
     component["preference"] = preference

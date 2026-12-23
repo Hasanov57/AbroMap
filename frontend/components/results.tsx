@@ -12,11 +12,13 @@ import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { Loading, LoadError } from "@/components/load-state";
 import { countryName } from "@/lib/countries";
+import { useTuition } from "@/lib/tuition";
 import type { Match, Profile } from "@/lib/types";
 export function Results() {
   const locale = useLocale(), t = useTranslations("results"),
     common = useTranslations("common"),
     notes = useTranslations("matchNotes");
+  const tuition = useTuition();
   const [rows, setRows] = useState<Match[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(false),
@@ -192,11 +194,14 @@ export function Results() {
                         {t("score", { score: x.score })}
                       </span>
                       <span className="muted small-text">
-                        {x.program.tuition_eur === null
-                          ? common("unknown")
-                          : `${x.program.tuition_currency || "EUR"} ${x.program.tuition_eur.toLocaleString()}${x.program.tuition_period ? ` / ${x.program.tuition_period}` : ""}`}
+                        {tuition(x.program)}
                       </span>
                     </div>
+                    {x.program.application_deadline && (
+                      <p className="small-text">
+                        <strong>{common("deadline")}:</strong> {x.program.application_deadline}
+                      </p>
+                    )}
                     {x.uncertainty.length > 0 && (
                       <div className="note">
                         <strong>{t("uncertainty")}</strong>

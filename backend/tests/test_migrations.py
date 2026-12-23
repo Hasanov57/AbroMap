@@ -32,7 +32,7 @@ def test_existing_sqlite_database_upgrades(tmp_path):
     with sqlite3.connect(db_file) as db:
         assert db.execute("SELECT status FROM universities WHERE slug='demo-berlin-institute'").fetchone()[0] == "active"
         assert db.execute("SELECT COUNT(*) FROM academic_fields").fetchone()[0] == 0
-        assert db.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "e6a51a9c3b24"
+        assert db.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "a4d7e2f19c05"
         new_type = next(row[2] for row in db.execute("PRAGMA table_info(requirements)") if row[1] == "academic_year")
         assert new_type == "VARCHAR(32)"
         assert db.execute("SELECT academic_year FROM requirements").fetchall() == [("2026/2027",)]

@@ -2,7 +2,7 @@
 
 ## Data and trust
 
-- Expand source-checked degree coverage beyond the four master's programs. Prioritize bachelor's and PhD programs across supported countries; never infer a program from a ROR institution record.
+- Expand source-checked degree coverage beyond the first 74 programs. Recheck University of Tartu in January 2027 and Riga Technical University when the 2027/28 intake opens. Prioritize Germany, Italy, the United States and PhD programs; never infer a program from a ROR institution record.
 - Review the nine same-name ROR candidates and build an admin UI for merge decisions. Add periodic ROR release refreshes, inactive/withdrawn record handling and change monitoring.
 - Translate and review the remaining specific-major labels and aliases in Azerbaijani and Russian.
 - Support multiple applicant categories per program and academic year, with eligibility and requirements reviewed separately.
