@@ -78,7 +78,7 @@ npm run build
 
 ## Current limits
 
-Program coverage is currently 74 degrees at 16 universities in ten countries, even after importing thousands of ROR universities. There are no PhD programs yet. Student accounts, Supabase/Google sign-in, protected personal dashboard, review UI, and a scholarship eligibility engine are planned in [TODO.md](TODO.md). Saved items and profile data are stored only in the current browser. The legal pages are drafts requiring legal review before public launch. The AI endpoint has not been validated with a live API key.
+Program coverage is currently 74 degrees at 16 universities in nine countries, even after importing thousands of ROR universities. There are no PhD programs yet. Student accounts, Supabase/Google sign-in, protected personal dashboard, review UI, and a scholarship eligibility engine are planned in [TODO.md](TODO.md). Saved items and profile data are stored only in the current browser. The legal pages are drafts requiring legal review before public launch. The AI endpoint has not been validated with a live API key.
 
 For deployment, set the frontend API URL, backend CORS origin, and production PostgreSQL URL. Render startup applies the migrations and loads the small official sample; the GitHub Action imports the full ROR institution snapshot. Use HTTPS and managed secrets. Program requirements still need a wider source review before relying on the platform for applications.
 
