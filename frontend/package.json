@@ -13,7 +13,7 @@
     "@hookform/resolvers": "^5.2.0",
     "lucide-react": "^0.468.0",
     "motion": "^12.0.0",
-    "next": "^15.5.0",
+    "next": "^15.5.31",
     "next-intl": "^4.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -26,7 +26,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "^15.5.0",
+    "eslint-config-next": "^15.5.31",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0"

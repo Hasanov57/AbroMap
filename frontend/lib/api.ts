@@ -10,12 +10,20 @@ import type {
 } from "./types";
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// A sleeping free-tier API can need about a minute to answer its first request.
+const TIMEOUT_MS = 90_000;
+export class ApiError extends Error {
+  constructor(public status: number) {
+    super(`API ${status}`);
+  }
+}
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}/api/v1${path}`, {
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
     ...init,
   });
-  if (!response.ok) throw new Error(`API ${response.status}`);
+  if (!response.ok) throw new ApiError(response.status);
   return response.json();
 }
 export const api = {

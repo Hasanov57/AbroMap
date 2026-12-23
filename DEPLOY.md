@@ -50,4 +50,6 @@ If this Supabase project was used by the earlier demo release, the old synthetic
 
 [Render Free web services](https://render.com/docs/free) spin down after 15 minutes without traffic and may take about a minute to wake. Their local filesystem is temporary, so the persistent catalog belongs in Supabase. Check [Supabase Free project status](https://supabase.com/docs/guides/platform/free-project-pausing) if the API later cannot reach a paused database. This setup is suitable for a pilot; program and requirement coverage is still limited and should be checked at each university before a real application.
 
+If the database is unreachable at startup, the API still starts: `/api/v1/health` returns 200, `/api/v1/ready` and all data endpoints return 503, and `scripts.bootstrap` keeps retrying in the background. Resuming the Supabase project is then enough; Render does not need a manual restart. A failed migration still stops the deploy.
+
 New commits to `main` trigger Render and Vercel redeploys. `start.sh` reapplies migrations and updates the small official sample without duplicating it. See [SUPABASE_SETUP.md](SUPABASE_SETUP.md) for database details and [PHASE2_PROGRESS.md](PHASE2_PROGRESS.md) for current coverage.

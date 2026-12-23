@@ -1,6 +1,10 @@
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+import logging
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import InterfaceError, OperationalError, TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import Session, selectinload, with_loader_criteria
 from .config import settings
 from .db import get_db
@@ -11,14 +15,32 @@ from .models import (AcademicField, AcademicFieldRelation, Country, Program, Req
                      Scholarship, University, UniversityAlias)
 from .schemas import (AcademicFieldOut, CountryOut, MatchResponse, ProgramOut, ScholarshipOut,
                       StudentProfile, UniversityOut, UniversityPage, UniversitySearchOut)
+
+logger = logging.getLogger("abromap")
 app = FastAPI(title="AbroMap API", version="0.2.0")
 app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin], allow_credentials=True,
                    allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type", "X-Admin-Token"])
 
 
+@app.exception_handler(OperationalError)
+@app.exception_handler(InterfaceError)
+@app.exception_handler(PoolTimeoutError)
+async def database_unavailable(request: Request, error: Exception):
+    logger.error("Database unavailable on %s (%s)", request.url.path, type(error).__name__)
+    return JSONResponse({"detail": "database_unavailable"}, status_code=503, headers={"Retry-After": "30"})
+
+
 @app.get("/api/v1/health")
 def health():
+    """The process is running. Deliberately independent of the database."""
     return {"status": "ok"}
+
+
+@app.get("/api/v1/ready")
+def ready(db: Session = Depends(get_db)):
+    """The database answers too."""
+    db.execute(select(1))
+    return {"status": "ready"}
 
 
 @app.get("/api/v1/countries", response_model=list[CountryOut])

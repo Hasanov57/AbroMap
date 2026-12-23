@@ -10,6 +10,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { Loading, LoadError } from "@/components/load-state";
 import { countryName } from "@/lib/countries";
 import type { Match, Profile } from "@/lib/types";
 export function Results() {
@@ -85,15 +86,9 @@ export function Results() {
           </Link>
         </div>
         {loading ? (
-          <div className="result-grid">
-            <div className="skeleton" />
-            <div className="skeleton" />
-          </div>
+          <Loading cards={2} />
         ) : error ? (
-          <div className="error">
-            {common("error")}{" "}
-            <button onClick={() => location.reload()}>{common("retry")}</button>
-          </div>
+          <LoadError onRetry={() => location.reload()} />
         ) : (
           <>
             <div className="filters">

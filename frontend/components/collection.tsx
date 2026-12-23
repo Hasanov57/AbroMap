@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { Loading, LoadError } from "@/components/load-state";
 import type { Program } from "@/lib/types";
 export function Collection({ mode }: { mode: "saved" | "compare" }) {
   const t = useTranslations("collection"),
@@ -10,15 +11,20 @@ export function Collection({ mode }: { mode: "saved" | "compare" }) {
   const key = mode === "saved" ? "abromap-saved" : "abromap-compare";
   const [ids, setIds] = useState<number[]>([]),
     [programs, setPrograms] = useState<Program[]>([]),
-    [loading, setLoading] = useState(true);
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(false);
   useEffect(() => {
     let chosen: number[] = [];
     try {
       chosen = JSON.parse(localStorage.getItem(key) || "[]");
     } catch {}
     setIds(chosen);
-    Promise.all(chosen.map((id) => api.program(id).catch(() => null)))
+    Promise.all(chosen.map((id) => api.program(id).catch((reason) => {
+      if (reason instanceof ApiError && reason.status === 404) return null;
+      throw reason;
+    })))
       .then((rows) => setPrograms(rows.filter((row): row is Program => row !== null)))
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [key]);
   function remove(id: number) {
@@ -34,7 +40,9 @@ export function Collection({ mode }: { mode: "saved" | "compare" }) {
           <h1>{mode === "saved" ? t("savedTitle") : t("compareTitle")}</h1>
         </div>
         {loading ? (
-          <div className="skeleton" />
+          <Loading />
+        ) : error ? (
+          <LoadError onRetry={() => location.reload()} />
         ) : programs.length === 0 ? (
           <div className="empty">
             <h3>{mode === "saved" ? t("emptySaved") : t("emptyCompare")}</h3>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ExternalLink, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
+import { Loading, LoadError } from "@/components/load-state";
 import type { Scholarship } from "@/lib/types";
 export function ScholarshipDirectory() {
   const t = useTranslations("scholarships"),
@@ -28,9 +29,9 @@ export function ScholarshipDirectory() {
           {t("warning")}
         </div>
         {loading ? (
-          <div className="skeleton" />
+          <Loading />
         ) : error ? (
-          <div className="error">{common("error")}</div>
+          <LoadError onRetry={() => location.reload()} />
         ) : rows.length === 0 ? (
           <div className="empty">
             <Wallet size={38} />

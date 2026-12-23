@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
+import { Loading, LoadError } from "@/components/load-state";
 import { countryName } from "@/lib/countries";
 import type { Country, UniversityPage } from "@/lib/types";
 
@@ -18,7 +19,8 @@ export function UniversityDirectory() {
   const [page, setPage] = useState(1);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
-  useEffect(() => { api.countries(locale).then(setCountries).catch(() => {}); }, [locale]);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { api.countries(locale).then(setCountries).catch(() => {}); }, [locale, attempt]);
   useEffect(() => {
     let live = true;
     const timer = window.setTimeout(() => {
@@ -30,7 +32,7 @@ export function UniversityDirectory() {
         .finally(() => { if (live) setLoading(false); });
     }, 250);
     return () => { live = false; window.clearTimeout(timer); };
-  }, [search, filter, page]);
+  }, [search, filter, page, attempt]);
   return (
     <div className="page"><div className="container">
       <div className="page-heading"><h1>{t("title")}</h1><p>{t("subtitle")}</p></div>
@@ -47,8 +49,8 @@ export function UniversityDirectory() {
             <option value={row.iso_code} key={row.iso_code}>{row.name}</option>)}
         </select>
       </div>
-      {loading ? <div className="result-grid"><div className="skeleton" /><div className="skeleton" /></div>
-      : error ? <div className="error">{common("error")}</div>
+      {loading ? <Loading cards={2} />
+      : error ? <LoadError onRetry={() => setAttempt((value) => value + 1)} />
       : !data?.items.length ? <div className="empty"><h3>{t("noResults")}</h3></div>
       : <>
         <div className="result-grid">{data.items.map((row) =>

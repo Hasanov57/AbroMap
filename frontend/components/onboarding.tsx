@@ -12,6 +12,7 @@ import {
   Check,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { Loading, LoadError } from "@/components/load-state";
 import { countryName } from "@/lib/countries";
 import { SearchCombobox, type ComboOption } from "@/components/search-combobox";
 import type { AcademicField, Country, Profile, University } from "@/lib/types";
@@ -41,6 +42,8 @@ export function Onboarding() {
   const profile = watch();
   const [step, setStep] = useState(0);
   const [countryOptions, setCountryOptions] = useState<Country[]>([]);
+  const [countriesState, setCountriesState] = useState<"loading" | "error" | "ready">("loading");
+  const [countriesAttempt, setCountriesAttempt] = useState(0);
   const [countrySearch, setCountrySearch] = useState("");
   const [fieldSelection, setFieldSelection] = useState<AcademicField | null>(null);
   const [previousSelection, setPreviousSelection] = useState<AcademicField | null>(null);
@@ -64,7 +67,11 @@ export function Onboarding() {
     } catch {}
     setReady(true);
   }, [reset]);
-  useEffect(() => { api.countries(locale).then(setCountryOptions).catch(() => {}); }, [locale]);
+  useEffect(() => {
+    api.countries(locale)
+      .then((rows) => { setCountryOptions(rows); setCountriesState("ready"); })
+      .catch(() => setCountriesState("error"));
+  }, [locale, countriesAttempt]);
   useEffect(() => {
     if (profile.field && profile.field !== "custom")
       api.fieldSearch(profile.field, locale, 5).then((rows) =>
@@ -315,6 +322,9 @@ export function Onboarding() {
                 <input id="countrySearch" value={countrySearch}
                   onChange={(event) => setCountrySearch(event.target.value)}
                   placeholder={t("searchCountry")} /></div>
+              {countriesState === "loading" && <Loading />}
+              {countriesState === "error" && <LoadError onRetry={() => {
+                setCountriesState("loading"); setCountriesAttempt((value) => value + 1); }} />}
               <div className="choice-grid country-options-scroll">
               <button
                 type="button"

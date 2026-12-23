@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Bookmark, ExternalLink, MessageCircle, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { Loading, LoadError } from "@/components/load-state";
 import type { Program, UniversityBrief } from "@/lib/types";
 import { countryName } from "@/lib/countries";
 export function ProgramDetail({ id }: { id: number }) {
@@ -17,6 +18,7 @@ export function ProgramDetail({ id }: { id: number }) {
     [intakeYear, setIntakeYear] = useState<number | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(false),
+    [missing, setMissing] = useState(false),
     [question, setQuestion] = useState(""),
     [answer, setAnswer] = useState(""),
     [asking, setAsking] = useState(false),
@@ -27,7 +29,10 @@ export function ProgramDetail({ id }: { id: number }) {
         setItem(program);
         setUniversity(program.university);
       })
-      .catch(() => setError(true))
+      .catch((reason) => {
+        if (reason instanceof ApiError && reason.status === 404) setMissing(true);
+        else setError(true);
+      })
       .finally(() => setLoading(false));
     try {
       const profile = JSON.parse(localStorage.getItem("abromap-profile") || "null");
@@ -69,9 +74,11 @@ export function ProgramDetail({ id }: { id: number }) {
     <div className="page">
       <div className="container">
         {loading ? (
-          <div className="skeleton" />
+          <Loading />
+        ) : missing ? (
+          <div className="empty"><h3>{common("notFound")}</h3></div>
         ) : error || !item ? (
-          <div className="error">{common("error")}</div>
+          <LoadError onRetry={() => location.reload()} />
         ) : (
           <>
             <div className="page-heading">
